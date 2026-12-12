@@ -144,6 +144,10 @@ updateStatus();
         const { clientX: x, clientY: y } = event;
         requestAnimationFrame(() => scatter(x, y));
     }, { passive: true });
+    document.addEventListener('stardust:feedback-sent', () => {
+        const rect = document.getElementById('form-status').getBoundingClientRect();
+        scatter(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
     motion.addEventListener('change', () => { if (motion.matches) {
         clearTimeout(cleanupTimer);
         clear();

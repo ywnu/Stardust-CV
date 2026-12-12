@@ -47,6 +47,13 @@
         requestAnimationFrame(locate);
     } }, { passive: true });
     locate();
+    document.addEventListener('stardust:feedback-sent', () => {
+        pinned = true;
+        show(['Your message has reached my universe! Thank you for the little stardust. ✦', '#contact', 'Back to contact']);
+        lumi.classList.add('celebrate');
+        clearTimeout(timer);
+        timer = setTimeout(() => lumi.classList.remove('celebrate'), 1400);
+    });
     const projectDialog = document.getElementById('project-dialog');
     projectDialog.addEventListener('close', () => { if (!bubble.hidden && !pinned)
         show(['You’ve discovered a new star! Ready for another?', '#projects', 'Explore more']); });
@@ -60,14 +67,89 @@
     entry.target.classList.add('lit');
     observer.unobserve(entry.target);
 } }), { threshold: .35 }); nodes.forEach(n => observer.observe(n)); })();
-// The direct form uses FormSubmit after the owner activates it. Local previews use an email draft instead.
-(function initFeedback() { const form = document.getElementById('feedback-form'), status = document.getElementById('form-status'); function draft() { if (!form.reportValidity())
-    return; const data = new FormData(form); const subject = 'Stardust portfolio — ' + data.get('topic'); const body = 'Name: ' + data.get('name') + '\nEmail: ' + data.get('email') + '\nTopic: ' + data.get('topic') + '\n\n' + data.get('message'); window.location.href = 'mailto:deemalmanea060@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); status.textContent = 'An email draft can be opened in your email app. It is not sent automatically.'; } if (location.protocol === 'file:')
-    status.textContent = 'Local preview: use the email draft option. Direct delivery requires the published website and email verification.'; form.addEventListener('submit', e => { if (location.protocol === 'file:') {
-    e.preventDefault();
-    status.textContent = 'Direct delivery is not available in a local file preview. Use the email draft below.';
-    return;
-} status.textContent = 'Opening the secure form submission service…'; }); document.getElementById('email-draft').addEventListener('click', draft); })();
+// Send feedback in the background without leaving the portfolio.
+(function initFeedback() {
+    const form = document.getElementById('feedback-form');
+    const status = document.getElementById('form-status');
+    const send = form.querySelector('[type="submit"]');
+    const originalLabel = send.innerHTML;
+    let sending = false;
+
+    function setStatus(message, state) {
+        status.textContent = message;
+        status.dataset.state = state;
+    }
+
+    function draft() {
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const subject = 'Stardust portfolio — ' + data.get('topic');
+        const body = 'Name: ' + data.get('name') + '\nEmail: ' + data.get('email') +
+            '\nTopic: ' + data.get('topic') + '\n\n' + data.get('message');
+        window.location.href = 'mailto:deemalmanea060@gmail.com?subject=' +
+            encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        setStatus('An email draft can be opened in your email app. It is not sent automatically.', 'info');
+    }
+
+    if (location.protocol === 'file:') {
+        setStatus('Local preview: use the email draft option to send a message.', 'info');
+    }
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (sending || !form.reportValidity()) return;
+        if (location.protocol === 'file:') {
+            setStatus('Direct delivery requires the published website. Use the email draft option below.', 'info');
+            return;
+        }
+
+        const data = Object.fromEntries(new FormData(form));
+        data._url = location.origin + location.pathname;
+        if (data._honey) {
+            setStatus('Please check your form and try again.', 'error');
+            return;
+        }
+        sending = true;
+        send.disabled = true;
+        send.textContent = 'Sending your stardust…';
+        form.setAttribute('aria-busy', 'true');
+        setStatus('Sending your message…', 'info');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        try {
+            const endpoint = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                body: JSON.stringify(data),
+                signal: controller.signal,
+                redirect: 'error'
+            });
+            const result = await response.json();
+            const message = String(result.message || '');
+            if (/activat|confirm your|verify your|check your email/i.test(message)) {
+                setStatus('The contact form is awaiting email activation. Your message has not been confirmed as delivered.', 'error');
+                return;
+            }
+            if (!response.ok || (result.success !== true && result.success !== 'true')) {
+                setStatus('Your message could not be confirmed. Please try again or use the email option below.', 'error');
+                return;
+            }
+            form.reset();
+            setStatus('✦ Thank you! Your message has reached my universe.', 'success');
+            document.dispatchEvent(new CustomEvent('stardust:feedback-sent'));
+        } catch (error) {
+            setStatus('Delivery could not be confirmed. Your message is still here; please try again or use the email option.', 'error');
+        } finally {
+            clearTimeout(timer);
+            sending = false;
+            send.disabled = false;
+            send.innerHTML = originalLabel;
+            form.removeAttribute('aria-busy');
+        }
+    });
+    document.getElementById('email-draft').addEventListener('click', draft);
+})();
 (function initCertificates() { const dialog = document.getElementById('certificate-dialog'), image = document.getElementById('certificate-image'), title = document.getElementById('certificate-title'); document.querySelectorAll('[data-cert-image]').forEach(button => button.addEventListener('click', () => { title.textContent = button.closest('article').querySelector('h4').textContent; image.alt = title.textContent + ' certificate'; image.src = button.dataset.certImage; dialog.showModal(); })); dialog.querySelector('.cert-close').addEventListener('click', () => dialog.close()); dialog.addEventListener('click', e => { if (e.target === dialog) {
     const r = dialog.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)

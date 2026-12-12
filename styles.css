@@ -1340,3 +1340,10 @@ html[data-theme="day"] .particle {
 #theme-icon .icon-moon { display: none; }
 html[data-theme="day"] #theme-icon .icon-sun { display: none; }
 html[data-theme="day"] #theme-icon .icon-moon { display: block; }
+
+/* Feedback status stays inside the contact form. */
+#form-status:empty { display: none; }
+#form-status:not(:empty) { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+#form-status[data-state="success"] { color: var(--ink); border-color: var(--accent); background: rgba(177,160,185,.14); }
+#form-status[data-state="error"] { color: var(--ink); border-color: var(--accent); }
+.send-button:disabled { opacity: .65; cursor: wait; }
