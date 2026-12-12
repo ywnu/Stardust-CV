@@ -1333,3 +1333,10 @@ html[data-theme="day"] .particle {
 @media (prefers-reduced-motion: reduce) {
   .topic-arrow { transition: none; }
 }
+
+/* Use monochrome vector icons on every device. */
+.link-arrow { display: inline-block; width: .9em; height: .9em; flex: 0 0 auto; vertical-align: -.07em; }
+#theme-icon { display: inline-flex; align-items: center; color: var(--ink); }
+#theme-icon .icon-moon { display: none; }
+html[data-theme="day"] #theme-icon .icon-sun { display: none; }
+html[data-theme="day"] #theme-icon .icon-moon { display: block; }

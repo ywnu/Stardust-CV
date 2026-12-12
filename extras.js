@@ -1,7 +1,7 @@
 // Optional theme, independent of the original 3D renderer.
 (function initTheme() {
     const root = document.documentElement, button = document.getElementById('theme-toggle');
-    function apply(day) { root.dataset.theme = day ? 'day' : 'night'; button.setAttribute('aria-pressed', String(day)); button.setAttribute('aria-label', day ? 'Switch to night mode' : 'Switch to day mode'); document.getElementById('theme-icon').textContent = day ? '☾' : '☀'; document.getElementById('theme-text').textContent = day ? 'Night' : 'Day'; }
+    function apply(day) { root.dataset.theme = day ? 'day' : 'night'; button.setAttribute('aria-pressed', String(day)); button.setAttribute('aria-label', day ? 'Switch to night mode' : 'Switch to day mode'); document.getElementById('theme-text').textContent = day ? 'Night' : 'Day'; }
     let day = false;
     try {
         day = localStorage.getItem('stardust-theme') === 'day';
@@ -17,8 +17,8 @@
 (function initLumi() {
     const lumi = document.getElementById('lumi'), button = document.getElementById('lumi-button'), bubble = document.getElementById('lumi-bubble'), message = document.getElementById('lumi-message'), link = document.getElementById('lumi-link'), eyes = lumi.querySelector('.lumi-eyes');
     let current = 'about', clicks = 0, timer, pinned = false;
-    const lines = { about: ['Hi, explorer! I’m Lumi, your little space guide.', '#projects', 'Explore the universe ↗'], projects: ['Five stars, five projects. Pick one to discover its story!', '#projects', 'Find a project ↗'], education: ['Every great explorer starts somewhere. Meet the skills behind this universe!', '#education', 'See the skills ↗'], certifications: ['Every certificate is another little milestone!', '#certifications', 'Explore the certificates ↗'], activities: ['Look at this constellation of challenges and new adventures!', '#activities', 'See the journey ↗'], contact: ['Don’t leave without saying hello!', '#feedback', 'Leave a message ↗'], feedback: ['A little note can travel a long way through space. ✦', '#feedback', 'Write your message ↗'] };
-    function show(line = lines[current]) { message.textContent = line[0]; link.href = line[1]; link.textContent = line[2]; bubble.hidden = false; button.setAttribute('aria-expanded', 'true'); }
+    const lines = { about: ['Hi, explorer! I’m Lumi, your little space guide.', '#projects', 'Explore the universe'], projects: ['Five stars, five projects. Pick one to discover its story!', '#projects', 'Find a project'], education: ['Every great explorer starts somewhere. Meet the skills behind this universe!', '#education', 'See the skills'], certifications: ['Every certificate is another little milestone!', '#certifications', 'Explore the certificates'], activities: ['Look at this constellation of challenges and new adventures!', '#activities', 'See the journey'], contact: ['Don’t leave without saying hello!', '#feedback', 'Leave a message'], feedback: ['A little note can travel a long way through space. ✦', '#feedback', 'Write your message'] };
+    function show(line = lines[current]) { message.textContent = line[0]; link.href = line[1]; document.getElementById('lumi-link-text').textContent = line[2]; bubble.hidden = false; button.setAttribute('aria-expanded', 'true'); }
     function close() { pinned = false; bubble.hidden = true; button.setAttribute('aria-expanded', 'false'); }
     lumi.hidden = false;
     button.addEventListener('click', () => { if (!bubble.hidden) {
@@ -49,8 +49,8 @@
     locate();
     const projectDialog = document.getElementById('project-dialog');
     projectDialog.addEventListener('close', () => { if (!bubble.hidden && !pinned)
-        show(['You’ve discovered a new star! Ready for another?', '#projects', 'Explore more ↗']); });
-    document.getElementById('secret-star').addEventListener('click', () => { pinned = true; show(['You found my secret star! A little extra stardust for you. ✦', '#projects', 'Back to the stars ↗']); lumi.classList.add('celebrate'); clearTimeout(timer); timer = setTimeout(() => lumi.classList.remove('celebrate'), 1400); });
+        show(['You’ve discovered a new star! Ready for another?', '#projects', 'Explore more']); });
+    document.getElementById('secret-star').addEventListener('click', () => { pinned = true; show(['You found my secret star! A little extra stardust for you. ✦', '#projects', 'Back to the stars']); lumi.classList.add('celebrate'); clearTimeout(timer); timer = setTimeout(() => lumi.classList.remove('celebrate'), 1400); });
 })();
 // Reveal the constellation as it enters the viewport, leaving text visible at all times.
 (function initConstellation() { const nodes = document.querySelectorAll('.journey-node'); if (!('IntersectionObserver' in window) || reduce.matches) {
