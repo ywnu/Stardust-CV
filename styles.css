@@ -1347,3 +1347,21 @@ html[data-theme="day"] #theme-icon .icon-moon { display: block; }
 #form-status[data-state="success"] { color: var(--ink); border-color: var(--accent); background: rgba(177,160,185,.14); }
 #form-status[data-state="error"] { color: var(--ink); border-color: var(--accent); }
 .send-button:disabled { opacity: .65; cursor: wait; }
+
+/* Autofill follows the selected theme, including iPhone Safari. */
+.feedback-form { color-scheme: dark; }
+html[data-theme="day"] .feedback-form { color-scheme: light; }
+.feedback-form input:-webkit-autofill,
+.feedback-form input:-webkit-autofill:hover,
+.feedback-form input:-webkit-autofill:focus,
+.feedback-form input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--input) inset !important;
+  box-shadow: 0 0 0 1000px var(--input) inset !important;
+  -webkit-text-fill-color: var(--ink) !important;
+  caret-color: var(--ink);
+}
+.feedback-form input:autofill {
+  box-shadow: 0 0 0 1000px var(--input) inset !important;
+  color: var(--ink);
+  caret-color: var(--ink);
+}
